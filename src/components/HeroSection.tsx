@@ -21,7 +21,7 @@ function formatTime(sec: number): string {
 
 export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSectionProps) {
   const {
-    isDefaultAmbient,
+    hasTrack,
     trackTitle,
     isPlaying,
     isMuted,
@@ -49,55 +49,101 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left: Bold white-over-electric-blue stacked headline exactly matching the video */}
         <div className="flex flex-col items-start text-left lg:col-span-7">
-          <motion.p
-            initial={{ opacity: 0, y: 16, letterSpacing: '0.36em' }}
-            animate={
-              isVisible
-                ? { opacity: 1, y: 0, letterSpacing: '0.22em' }
-                : { opacity: 0, y: 16, letterSpacing: '0.36em' }
-            }
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="text-xs font-semibold text-sky-300/90"
+          {/* Subtle glowing greeting entrance with pulsing cyan indicator */}
+          <motion.div
+            initial={{ opacity: 0, x: -16 }}
+            animate={isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="inline-flex items-center gap-2.5"
           >
-            {profile.hero_greeting}
-          </motion.p>
-
-          <h1 className="mt-2 font-display text-[clamp(2.85rem,7.2vw,5.1rem)] font-bold leading-[0.98] tracking-tight">
-            <motion.span
-              initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-sky-300 shadow-[0_0_10px_rgba(56,189,248,0.95)]" />
+            </span>
+            <motion.p
+              initial={{ opacity: 0, letterSpacing: '0.42em', filter: 'blur(4px)' }}
               animate={
                 isVisible
-                  ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-                  : { opacity: 0, y: 30, filter: 'blur(10px)' }
+                  ? { opacity: 1, letterSpacing: '0.24em', filter: 'blur(0px)' }
+                  : { opacity: 0, letterSpacing: '0.42em', filter: 'blur(4px)' }
               }
-              transition={{ duration: 0.72, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="block text-white"
+              transition={{ duration: 0.72, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+              className="text-xs font-semibold text-sky-300/95"
             >
-              {firstLine}
-            </motion.span>
-            <motion.span
-              initial={{ opacity: 0, y: 34, filter: 'blur(12px)' }}
-              animate={
-                isVisible
-                  ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-                  : { opacity: 0, y: 34, filter: 'blur(12px)' }
-              }
-              transition={{ duration: 0.78, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="animate-electric-gradient block bg-gradient-to-r from-[#1d63ff] via-[#38bdf8] to-[#2563eb] bg-clip-text text-transparent drop-shadow-[0_0_36px_rgba(37,99,235,0.5)]"
-            >
-              {secondLine}
-            </motion.span>
-          </h1>
+              {profile.hero_greeting}
+            </motion.p>
+          </motion.div>
 
-          {/* Expanding electric accent underline */}
+          {/* Per-letter cinematic masked reveal for Muhammad Rafif + subtle electric aura */}
+          <div className="relative mt-2">
+            <div
+              aria-hidden="true"
+              className="animate-hero-aura pointer-events-none absolute -inset-x-6 -inset-y-4 -z-10 rounded-full bg-[radial-gradient(ellipse_at_28%_65%,rgba(37,99,235,0.42),rgba(56,189,248,0.14)_45%,transparent_72%)] blur-2xl"
+            />
+
+            <h1
+              aria-label={profile.full_name}
+              className="font-display text-[clamp(2.85rem,7.2vw,5.1rem)] font-bold leading-[1.02] tracking-tight"
+            >
+              {/* First line (crisp pure white staggered letters) */}
+              <span className="block overflow-hidden pb-1.5 -mb-1.5" aria-hidden="true">
+                {Array.from(firstLine).map((char, i) => (
+                  <motion.span
+                    key={`f-${i}-${char}`}
+                    initial={{ opacity: 0, y: '105%', rotateZ: 3, filter: 'blur(6px)' }}
+                    animate={
+                      isVisible
+                        ? { opacity: 1, y: '0%', rotateZ: 0, filter: 'blur(0px)' }
+                        : { opacity: 0, y: '105%', rotateZ: 3, filter: 'blur(6px)' }
+                    }
+                    transition={{
+                      duration: 0.62,
+                      delay: 0.1 + i * 0.036,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="inline-block text-white will-change-transform"
+                  >
+                    {char === ' ' ? '\u00A0' : char}
+                  </motion.span>
+                ))}
+              </span>
+
+              {/* Second line (luminous flowing electric-blue staggered letters) */}
+              <span className="block overflow-hidden pb-2 -mb-2" aria-hidden="true">
+                {Array.from(secondLine).map((char, i) => (
+                  <motion.span
+                    key={`s-${i}-${char}`}
+                    initial={{ opacity: 0, y: '112%', scale: 0.9, filter: 'blur(8px)' }}
+                    animate={
+                      isVisible
+                        ? { opacity: 1, y: '0%', scale: 1, filter: 'blur(0px)' }
+                        : { opacity: 0, y: '112%', scale: 0.9, filter: 'blur(8px)' }
+                    }
+                    transition={{
+                      duration: 0.68,
+                      delay: 0.28 + i * 0.052,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="animate-electric-gradient inline-block bg-gradient-to-r from-[#1d63ff] via-[#7dd3fc] to-[#2563eb] bg-clip-text text-transparent drop-shadow-[0_0_28px_rgba(37,99,235,0.58)] will-change-transform"
+                  >
+                    {char === ' ' ? '\u00A0' : char}
+                  </motion.span>
+                ))}
+              </span>
+            </h1>
+          </div>
+
+          {/* Expanding electric accent underline with live laser-light scan */}
           <motion.div
             initial={{ scaleX: 0, opacity: 0 }}
             animate={isVisible ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
-            transition={{ duration: 0.65, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.7, delay: 0.56, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: 'left center' }}
-            className="mt-4 h-[2px] w-28 rounded-full bg-gradient-to-r from-[#2563eb] via-[#38bdf8] to-transparent shadow-[0_0_16px_rgba(56,189,248,0.85)]"
+            className="relative mt-4 h-[2.5px] w-36 overflow-hidden rounded-full bg-gradient-to-r from-[#2563eb] via-[#38bdf8]/70 to-transparent shadow-[0_0_16px_rgba(56,189,248,0.75)]"
             aria-hidden="true"
-          />
+          >
+            <span className="animate-underline-scan absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white to-transparent" />
+          </motion.div>
 
           {/* Live typewriter role animation */}
           <motion.div
@@ -207,9 +253,9 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
               Soundtrack
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-400">
-              {isDefaultAmbient
-                ? 'Curated ambient atmosphere playing automatically.'
-                : 'Background soundtrack curated for this portfolio.'}
+              {hasTrack
+                ? 'Background soundtrack curated for this portfolio.'
+                : 'No background music added yet.'}
             </p>
 
             {/* Inner dark audio player box matching the video's Spotify-style geometry */}
@@ -229,19 +275,20 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
                     {trackTitle}
                   </p>
                   <p className="mt-0.5 truncate text-xs text-slate-400">
-                    {profile.full_name} · {isDefaultAmbient ? 'Built-in Ambient' : 'Owner MP3'}
+                    {profile.full_name}
                   </p>
                   <p className="mt-1.5 text-[11px] font-medium text-sky-300">
-                    {isPlaying ? 'Now Playing' : 'Paused'}
+                    {!hasTrack ? 'Silent' : isPlaying ? 'Now Playing' : 'Paused'}
                   </p>
                 </div>
 
                 {/* Iconic large circular white Play/Pause button matching the video */}
                 <button
                   type="button"
+                  disabled={!hasTrack}
                   onClick={togglePlayPause}
                   aria-label={isPlaying ? 'Pause background music' : 'Play background music'}
-                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#050c1f] shadow-lg transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#050c1f] shadow-lg transition-transform hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                 >
                   {isPlaying ? (
                     <Pause className="h-4 w-4 fill-current" />
@@ -252,7 +299,7 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
               </div>
 
               {/* Progress bar for uploaded MP3 */}
-              {!isDefaultAmbient && (
+              {hasTrack && (
                 <div className="mt-4 space-y-1.5">
                   <div className="h-1 w-full overflow-hidden rounded-full bg-white/15">
                     <div

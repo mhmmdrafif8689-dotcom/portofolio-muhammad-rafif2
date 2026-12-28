@@ -5,7 +5,7 @@ const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | unde
 
 export const ADMIN_EMAIL_HINT =
   (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim() ||
-  'muhammadrafif2244@gmail.com';
+  'mhmmdrafif8689@gmail.com';
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl &&

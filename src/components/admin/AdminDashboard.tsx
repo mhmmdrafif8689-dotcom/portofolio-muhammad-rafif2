@@ -1195,9 +1195,9 @@ export function AdminDashboard({ onPreviewSite }: AdminDashboardProps) {
                   Background Music (Owner Only)
                 </h2>
                 <p className="text-sm text-slate-400">
-                  A built-in futuristic ambient track plays automatically by default. Upload your
-                  own MP3 here to replace it — visitors can only play/pause, mute/unmute, and adjust
-                  volume, never switch songs.
+                  The site stays completely silent until you upload an MP3 here. Once uploaded, it
+                  plays automatically and loops — visitors can only play/pause, mute/unmute, and
+                  adjust volume, never switch songs.
                 </p>
 
                 <Field

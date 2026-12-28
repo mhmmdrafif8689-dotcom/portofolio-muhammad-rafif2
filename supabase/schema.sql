@@ -1,7 +1,7 @@
 -- ============================================================================
 -- MUHAMMAD RAFIF — PERSONAL PORTFOLIO (SUPABASE SCHEMA & RLS POLICIES)
 -- Run this SQL inside Supabase Dashboard -> SQL Editor -> New Query.
--- Replace 'muhammadrafif2244@gmail.com' if you use a different admin email.
+-- Replace 'mhmmdrafif8689@gmail.com' if you use a different admin email.
 -- ============================================================================
 
 create extension if not exists "pgcrypto";
@@ -16,7 +16,7 @@ security definer
 set search_path = public
 as $$
   select coalesce(
-    lower(auth.jwt() ->> 'email') = 'muhammadrafif2244@gmail.com',
+    lower(auth.jwt() ->> 'email') = 'mhmmdrafif8689@gmail.com',
     false
   );
 $$;
@@ -268,3 +268,14 @@ select
   'Fokus pada dasar-dasar ilmu komputer, pemrograman, dan pengembangan teknologi digital.',
   0
 where not exists (select 1 from public.educations);
+
+-- Explicit SQL privileges (RLS policies still strictly restrict writes to admin only)
+grant usage on schema public to anon, authenticated;
+grant execute on function public.is_portfolio_admin() to anon, authenticated;
+
+grant select on public.profile_settings, public.educations, public.skills, public.projects, public.certificates, public.social_links to anon, authenticated;
+grant insert, update, delete on public.profile_settings, public.educations, public.skills, public.projects, public.certificates, public.social_links to authenticated;
+
+grant insert on public.contact_messages to anon, authenticated;
+grant select, update, delete on public.contact_messages to authenticated;
+

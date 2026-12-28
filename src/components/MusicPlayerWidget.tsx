@@ -18,7 +18,6 @@ function formatTime(sec: number): string {
 export function MusicPlayerWidget() {
   const {
     hasTrack,
-    isDefaultAmbient,
     trackTitle,
     isPlaying,
     isMuted,
@@ -64,21 +63,19 @@ export function MusicPlayerWidget() {
 
             {hasTrack ? (
               <div className="mt-4 space-y-3">
-                {/* Progress readout (only for uploaded MP3 file) */}
-                {!isDefaultAmbient && (
-                  <div className="space-y-1.5">
-                    <div className="h-1 w-full overflow-hidden rounded-full bg-slate-800">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-blue-500 to-sky-400 transition-[width] duration-150"
-                        style={{ width: duration > 0 ? `${Math.min(100, (currentTime / duration) * 100)}%` : '0%' }}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between font-mono text-[11px] text-slate-400 tabular-nums">
-                      <span>{formatTime(currentTime)}</span>
-                      <span>{formatTime(duration)}</span>
-                    </div>
+                {/* Progress readout for uploaded MP3 file */}
+                <div className="space-y-1.5">
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-blue-500 to-sky-400 transition-[width] duration-150"
+                      style={{ width: duration > 0 ? `${Math.min(100, (currentTime / duration) * 100)}%` : '0%' }}
+                    />
                   </div>
-                )}
+                  <div className="flex items-center justify-between font-mono text-[11px] text-slate-400 tabular-nums">
+                    <span>{formatTime(currentTime)}</span>
+                    <span>{formatTime(duration)}</span>
+                  </div>
+                </div>
 
                 {/* Play / Pause & Volume */}
                 <div className="flex items-center gap-3">
@@ -120,8 +117,7 @@ export function MusicPlayerWidget() {
 
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-[11px] text-slate-400">
-                    {isPlaying ? 'Playing' : 'Paused'} ·{' '}
-                    {isDefaultAmbient ? 'Built-in ambient' : 'Owner curated'}
+                    {isPlaying ? 'Playing' : 'Paused'} · Owner curated
                   </span>
                   <button
                     type="button"
