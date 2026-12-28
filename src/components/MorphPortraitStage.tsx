@@ -63,24 +63,24 @@ function easeInOutSine(t: number): number {
  * - Iconic half-face split reveal (one human eye, one glowing visor eye)
  */
 function sampleChoreography(cycleSec: number): EnergyBlob[] {
-  const total = 11.5;
+  const total = 19.0;
   const t = cycleSec % total;
 
-  // 0.0 - 1.4s: Full real portrait (brief calm moment)
-  if (t < 1.4) {
+  // 0.0 - 2.3s: Full real portrait (calm breathing moment)
+  if (t < 2.3) {
     return [];
   }
 
-  // 1.4 - 3.3s: Glowing energy blob blooms right over the head/mask then pulls back
-  if (t < 3.3) {
-    const p = (t - 1.4) / 1.9;
+  // 2.3 - 5.5s: Glowing energy blob blooms gracefully over the head/mask then pulls back
+  if (t < 5.5) {
+    const p = (t - 2.3) / 3.2;
     const pulse = Math.sin(p * Math.PI);
     return [{ x: 0.49, y: 0.30, r: 0.34 * easeInOutSine(pulse), seed: 1.2 }];
   }
 
-  // 3.3 - 5.2s: Full armor wave glides from top-right to bottom-left (00:13–00:15 feel)
-  if (t < 5.2) {
-    const p = (t - 3.3) / 1.9;
+  // 5.5 - 8.7s: Full armor wave glides slowly from top-right to bottom-left
+  if (t < 8.7) {
+    const p = (t - 5.5) / 3.2;
     const e = easeInOutSine(p);
     return [
       { x: 0.5 + Math.cos(p * Math.PI) * 0.14, y: 0.15 + e * 0.72, r: 0.62 * Math.sin(p * Math.PI), seed: 2.5 },
@@ -88,18 +88,18 @@ function sampleChoreography(cycleSec: number): EnergyBlob[] {
     ];
   }
 
-  // 5.2 - 7.1s: Iconic shoulder sweep (real face peeks while UNIMED shoulder morphs to armor!)
-  if (t < 7.1) {
-    const p = (t - 5.2) / 1.9;
+  // 8.7 - 11.8s: Smooth shoulder sweep (real face peeks while jacket morphs to armor)
+  if (t < 11.8) {
+    const p = (t - 8.7) / 3.1;
     const e = easeInOutSine(p);
     return [
       { x: 0.24 + e * 0.56, y: 0.72 - Math.sin(p * Math.PI) * 0.09, r: 0.25 * Math.sin(p * Math.PI * 0.92 + 0.12), seed: 6.3 },
     ];
   }
 
-  // 7.1 - 9.4s: Signature half-face split (right half armored visor, left half real Muhammad Rafif!)
-  if (t < 9.4) {
-    const p = (t - 7.1) / 2.3;
+  // 11.8 - 15.6s: Signature half-face split lingers so visitors can enjoy the reveal
+  if (t < 15.6) {
+    const p = (t - 11.8) / 3.8;
     const intensity = Math.sin(p * Math.PI);
     return [
       { x: 0.61 - Math.sin(p * Math.PI) * 0.04, y: 0.34, r: 0.28 * easeInOutSine(intensity), seed: 8.7 },
@@ -107,8 +107,8 @@ function sampleChoreography(cycleSec: number): EnergyBlob[] {
     ];
   }
 
-  // 9.4 - 11.5s: Full armor transformation sweep then dissolve cleanly back to real portrait
-  const p = (t - 9.4) / 2.1;
+  // 15.6 - 19.0s: Full armor transformation sweep then dissolve gently back to real portrait
+  const p = (t - 15.6) / 3.4;
   const wave = Math.sin(p * Math.PI);
   return [
     { x: 0.5, y: 0.52, r: 0.95 * easeInOutSine(wave), seed: 12.1 },
@@ -254,10 +254,10 @@ export function MorphPortraitStage({ baseSrc, altSrc, altText }: MorphPortraitSt
 
       // Determine active organic energy blobs (pointer/touch interactive overrides auto loop smoothly)
       const ptr = pointerRef.current;
-      ptr.smoothX += (ptr.x - ptr.smoothX) * 0.16;
-      ptr.smoothY += (ptr.y - ptr.smoothY) * 0.16;
+      ptr.smoothX += (ptr.x - ptr.smoothX) * 0.1;
+      ptr.smoothY += (ptr.y - ptr.smoothY) * 0.1;
       const targetPtrRadius = ptr.active ? 0.33 : 0;
-      ptr.radius += (targetPtrRadius - ptr.radius) * 0.12;
+      ptr.radius += (targetPtrRadius - ptr.radius) * 0.075;
 
       const autoBlobs = sampleChoreography(elapsedSec);
       const blobs: EnergyBlob[] =

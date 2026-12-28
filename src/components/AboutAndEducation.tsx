@@ -26,10 +26,10 @@ interface AboutAndEducationProps {
 }
 
 const reveal = {
-  initial: { opacity: 0, y: 24, filter: 'blur(6px)' },
+  initial: { opacity: 0, y: 26, filter: 'blur(8px)' },
   whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
   viewport: { once: true, amount: 0.12 },
-  transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] as const },
+  transition: { duration: 1.15, ease: [0.22, 1, 0.36, 1] as const },
 };
 
 const FOCUS_ICONS = [Code2, Layers, Compass, Briefcase, Sparkles, GraduationCap, Code2];
@@ -61,7 +61,7 @@ export function AboutAndEducation({
             initial={{ scaleX: 0, opacity: 0 }}
             whileInView={{ scaleX: 1, opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1.15, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="mt-3 h-[2px] w-20 rounded-full bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_16px_rgba(56,189,248,0.85)]"
             aria-hidden="true"
           />
@@ -71,10 +71,10 @@ export function AboutAndEducation({
         <div className="mt-8 grid items-center gap-10 lg:grid-cols-12 lg:gap-6">
           {/* Left slides in from left */}
           <motion.div
-            initial={{ opacity: 0, x: -30, filter: 'blur(6px)' }}
+            initial={{ opacity: 0, x: -32, filter: 'blur(8px)' }}
             whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
             viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: 0.72, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1.25, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-start text-left lg:col-span-4"
           >
             <p className="font-display text-3xl font-bold tracking-tight text-[#2563eb] sm:text-4xl">
@@ -95,10 +95,10 @@ export function AboutAndEducation({
 
           {/* Center: True Transparent Cutout Organic Armor Transformation with dramatic scale reveal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 26, filter: 'blur(8px)' }}
+            initial={{ opacity: 0, scale: 0.9, y: 28, filter: 'blur(10px)' }}
             whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
             viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: 0.85, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1.45, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-center lg:col-span-4"
           >
             {mounted && (
@@ -115,10 +115,10 @@ export function AboutAndEducation({
 
           {/* Right slides in from right */}
           <motion.div
-            initial={{ opacity: 0, x: 30, filter: 'blur(6px)' }}
+            initial={{ opacity: 0, x: 32, filter: 'blur(8px)' }}
             whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
             viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: 0.72, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1.25, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-start text-left lg:col-span-4"
           >
             <p className="text-sm leading-[1.78] text-slate-300 sm:text-[15px] whitespace-pre-line">
@@ -151,7 +151,7 @@ export function AboutAndEducation({
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.12 }}
-                  transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.95, delay: idx * 0.15, ease: [0.22, 1, 0.36, 1] }}
                   className="flex items-start gap-4 rounded-xl border border-white/10 bg-[#071126]/82 p-4 backdrop-blur-md transition-colors hover:border-sky-400/35"
                 >
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-sky-400/20 bg-[#0c1d42] text-sky-300">
@@ -192,7 +192,7 @@ export function AboutAndEducation({
                     initial={{ opacity: 0, x: 20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, amount: 0.12 }}
-                    transition={{ duration: 0.52, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.92, delay: idx * 0.14, ease: [0.22, 1, 0.36, 1] }}
                     className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#071126]/82 p-4 backdrop-blur-md transition-colors hover:border-sky-400/35"
                   >
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-400/20 bg-[#0c1d42] text-sky-300">

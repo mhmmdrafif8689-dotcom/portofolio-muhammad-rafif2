@@ -45,12 +45,12 @@ export function TypewriterRoles({ tagline, active = true }: TypewriterRolesProps
     }
 
     const currentRole = roles[roleIndex % roles.length];
-    let delay = isDeleting ? 34 : 62;
+    let delay = isDeleting ? 52 : 95;
 
     if (!isDeleting && displayed === currentRole) {
-      delay = 1900;
+      delay = 2800;
     } else if (isDeleting && displayed === '') {
-      delay = 340;
+      delay = 560;
     }
 
     const timer = window.setTimeout(() => {

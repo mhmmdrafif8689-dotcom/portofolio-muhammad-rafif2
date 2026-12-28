@@ -193,7 +193,7 @@ input[type="range"].neon-slider::-moz-range-thumb {
 }
 
 .typewriter-caret {
-  animation: caret-blink 0.9s steps(1, end) infinite;
+  animation: caret-blink 1.25s steps(1, end) infinite;
 }
 
 /* Subtle horizontal electric light sweep across headline accent */
@@ -211,7 +211,7 @@ input[type="range"].neon-slider::-moz-range-thumb {
 
 .animate-electric-gradient {
   background-size: 200% 200%;
-  animation: electric-sweep 5s ease-in-out infinite;
+  animation: electric-sweep 8.5s ease-in-out infinite;
 }
 
 /* Smooth horizontal light pulse along Hero accent underline */
@@ -233,7 +233,7 @@ input[type="range"].neon-slider::-moz-range-thumb {
 }
 
 .animate-underline-scan {
-  animation: underline-scan 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: underline-scan 5.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Soft breathing glow behind hero name */
@@ -249,7 +249,7 @@ input[type="range"].neon-slider::-moz-range-thumb {
 }
 
 .animate-hero-aura {
-  animation: hero-aura-pulse 4.5s ease-in-out infinite;
+  animation: hero-aura-pulse 7s ease-in-out infinite;
 }
 
 /* Respect prefers-reduced-motion */

@@ -64,10 +64,10 @@ export function ContactAndFooter({
         <div className="mx-auto max-w-6xl">
           {/* Centered Bold Heading matching 00:41 of video */}
           <motion.div
-            initial={{ opacity: 0, y: 22, filter: 'blur(6px)' }}
+            initial={{ opacity: 0, y: 26, filter: 'blur(8px)' }}
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-center text-center"
           >
             <h2 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold tracking-tight text-white">
@@ -77,7 +77,7 @@ export function ContactAndFooter({
               initial={{ scaleX: 0, opacity: 0 }}
               whileInView={{ scaleX: 1, opacity: 1 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.65, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 1.1, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="mt-3 h-[2px] w-20 rounded-full bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_16px_rgba(56,189,248,0.85)]"
               aria-hidden="true"
             />
@@ -87,10 +87,10 @@ export function ContactAndFooter({
           <div className="mt-10 grid gap-6 lg:grid-cols-12 lg:items-start">
             {/* Left column: Contact Form card */}
             <motion.div
-              initial={{ opacity: 0, x: -28, filter: 'blur(4px)' }}
+              initial={{ opacity: 0, x: -32, filter: 'blur(6px)' }}
               whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
               viewport={{ once: true, amount: 0.12 }}
-              transition={{ duration: 0.68, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
               className="rounded-2xl border border-white/10 bg-[#071126]/85 p-6 backdrop-blur-xl sm:p-7 lg:col-span-7"
             >
               <h3 className="font-display text-2xl font-bold text-[#2563eb]">Hubungi</h3>
@@ -192,10 +192,10 @@ export function ContactAndFooter({
 
             {/* Right column: Stacked FIND ME social row cards matching 00:43–00:45 of video */}
             <motion.div
-              initial={{ opacity: 0, x: 28, filter: 'blur(4px)' }}
+              initial={{ opacity: 0, x: 32, filter: 'blur(6px)' }}
               whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
               viewport={{ once: true, amount: 0.12 }}
-              transition={{ duration: 0.68, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 1.15, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-5 lg:col-span-5"
             >
               <div className="rounded-2xl border border-white/10 bg-[#071126]/85 p-6 backdrop-blur-xl">

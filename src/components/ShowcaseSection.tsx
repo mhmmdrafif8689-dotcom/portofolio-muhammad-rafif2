@@ -47,10 +47,10 @@ export function ShowcaseSection({ skills }: ShowcaseSectionProps) {
     <section id="skills" className="relative scroll-mt-14 px-5 py-20 sm:px-8 md:scroll-mt-24 md:py-28">
       <div className="mx-auto max-w-6xl">
         <motion.div
-          initial={{ opacity: 0, y: 22, filter: 'blur(6px)' }}
+          initial={{ opacity: 0, y: 26, filter: 'blur(8px)' }}
           whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col items-center text-center"
         >
           <h2 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold tracking-tight text-white">
@@ -60,7 +60,7 @@ export function ShowcaseSection({ skills }: ShowcaseSectionProps) {
             initial={{ scaleX: 0, opacity: 0 }}
             whileInView={{ scaleX: 1, opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1.1, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="mt-3 h-[2px] w-20 rounded-full bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_16px_rgba(56,189,248,0.85)]"
             aria-hidden="true"
           />
@@ -102,9 +102,9 @@ export function ShowcaseSection({ skills }: ShowcaseSectionProps) {
                   whileInView={{ opacity: 1, y: 0, scale: 1 }}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{
-                    duration: 0.48,
-                    delay: Math.min(idx * 0.055, 0.35),
-                    ease: [0.16, 1, 0.3, 1],
+                    duration: 0.9,
+                    delay: Math.min(idx * 0.09, 0.55),
+                    ease: [0.22, 1, 0.36, 1],
                   }}
                   className="flex flex-col items-center justify-between rounded-2xl border border-white/10 bg-[#071126]/85 p-5 text-center backdrop-blur-xl transition-all hover:-translate-y-1 hover:border-sky-400/45 hover:shadow-[0_14px_34px_-14px_rgba(37,99,235,0.55)]"
                 >
@@ -125,7 +125,7 @@ export function ShowcaseSection({ skills }: ShowcaseSectionProps) {
                           initial={{ scaleX: 0 }}
                           whileInView={{ scaleX: clamped / 100 }}
                           viewport={{ once: true, amount: 0.2 }}
-                          transition={{ duration: 0.7 }}
+                          transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
                           style={{ transformOrigin: 'left center' }}
                           className="h-full w-full rounded-full bg-gradient-to-r from-[#1d63ff] to-[#38bdf8]"
                         />

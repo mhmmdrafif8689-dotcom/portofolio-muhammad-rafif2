@@ -42,10 +42,10 @@ interface BgStar {
  */
 function flowNoise(u: number, time: number, seed: number): number {
   return (
-    Math.sin(u * 13.7 - time * 4.8 + seed) * 0.42 +
-    Math.sin(u * 29.3 - time * 8.1 + seed * 1.9) * 0.28 +
-    Math.cos(u * 53.1 + time * 11.6 + seed * 0.7) * 0.17 +
-    Math.sin(u * 91.7 - time * 17.2 + seed * 3.1) * 0.13
+    Math.sin(u * 13.7 - time * 2.7 + seed) * 0.42 +
+    Math.sin(u * 29.3 - time * 4.6 + seed * 1.9) * 0.28 +
+    Math.cos(u * 53.1 + time * 6.5 + seed * 0.7) * 0.17 +
+    Math.sin(u * 91.7 - time * 9.8 + seed * 3.1) * 0.13
   );
 }
 
@@ -59,7 +59,7 @@ function sampleMainBolt(width: number, height: number, time: number): Point[] {
   const amp = Math.min(width * 0.055, 48);
 
   // Control knots modeled directly from the video frames (00:00–00:04)
-  const driftX = Math.sin(time * 0.85) * width * 0.018;
+  const driftX = Math.sin(time * 0.48) * width * 0.018;
 
   for (let i = 0; i <= steps; i++) {
     const u = i / steps;
@@ -102,9 +102,9 @@ function sampleBranches(main: Point[], time: number, width: number): Branch[] {
   const maxSpan = Math.min(width * 0.22, 185);
 
   for (const spec of branchSpecs) {
-    // Each fork breathes smoothly in and out so the arc feels genuinely electric
-    const pulse = 0.5 + 0.5 * Math.sin(time * 2.8 + spec.phase);
-    const flicker = 0.65 + 0.35 * Math.sin(time * 13.0 + spec.seed);
+    // Each fork breathes slowly in and out so the arc feels genuinely electric and calm
+    const pulse = 0.5 + 0.5 * Math.sin(time * 1.65 + spec.phase);
+    const flicker = 0.72 + 0.28 * Math.sin(time * 6.8 + spec.seed);
     const alpha = Math.pow(pulse, 1.35) * flicker * 0.82;
     if (alpha < 0.08) continue;
 
@@ -156,7 +156,7 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
   // Smooth auto-loading progress (0% -> 100%) and automatic entry with ZERO buttons
   useEffect(() => {
     const start = performance.now();
-    const loadDuration = 3400;
+    const loadDuration = 4800;
     let raf = 0;
     let exitTimer = 0;
     let finishTimer = 0;
@@ -177,8 +177,8 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
         exitTimer = window.setTimeout(() => {
           exitingRef.current = true;
           setExiting(true);
-        }, 380);
-        finishTimer = window.setTimeout(() => onCompleteRef.current(), 900);
+        }, 620);
+        finishTimer = window.setTimeout(() => onCompleteRef.current(), 1550);
       }
     };
 
@@ -293,10 +293,10 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
         ctx.fill();
       }
 
-      // Subtle rhythmic surge glow matching electrical energy pulses
+      // Gentle rhythmic surge glow matching electrical energy pulses
       const surge = prefersReduced
         ? 0.9
-        : 0.84 + Math.sin(time * 6.5) * 0.09 + Math.sin(time * 19.3) * 0.07;
+        : 0.86 + Math.sin(time * 3.4) * 0.08 + Math.sin(time * 9.5) * 0.06;
 
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -412,8 +412,8 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      animate={{ opacity: exiting ? 0 : 1, scale: exiting ? 1.035 : 1 }}
-      transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
+      animate={{ opacity: exiting ? 0 : 1, scale: exiting ? 1.03 : 1 }}
+      transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#01030a] px-6 text-center select-none"
     >
       <canvas
@@ -431,9 +431,9 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
       <div className="relative z-10 flex w-full max-w-3xl flex-col items-center">
         {/* Exact 2-line Welcome headline from 00:02–00:04 of the video */}
         <motion.h1
-          initial={{ opacity: 0, y: 14, scale: 0.96, filter: 'blur(8px)' }}
+          initial={{ opacity: 0, y: 18, scale: 0.95, filter: 'blur(10px)' }}
           animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-          transition={{ duration: 0.72, delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 1.25, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
           className="font-display text-[clamp(2.3rem,7.8vw,4.9rem)] font-bold leading-[1.06] tracking-tight"
         >
           <span className="block text-white drop-shadow-[0_4px_26px_rgba(0,0,0,0.88)]">
@@ -446,9 +446,9 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
 
         {/* Exact Loading label + thin horizontal white bar + % counter (00:01–00:04) */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.52, delay: 0.25 }}
+          transition={{ duration: 0.95, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="mt-7 w-full max-w-[290px] sm:max-w-[360px]"
         >
           <div className="mb-2 flex items-center justify-between text-xs font-semibold text-white/95">

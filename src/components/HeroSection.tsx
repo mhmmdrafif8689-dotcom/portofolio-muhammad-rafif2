@@ -51,9 +51,9 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
         <div className="flex flex-col items-start text-left lg:col-span-7">
           {/* Subtle glowing greeting entrance with pulsing cyan indicator */}
           <motion.div
-            initial={{ opacity: 0, x: -16 }}
-            animate={isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, x: -18 }}
+            animate={isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -18 }}
+            transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
             className="inline-flex items-center gap-2.5"
           >
             <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -67,7 +67,7 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
                   ? { opacity: 1, letterSpacing: '0.24em', filter: 'blur(0px)' }
                   : { opacity: 0, letterSpacing: '0.42em', filter: 'blur(4px)' }
               }
-              transition={{ duration: 0.72, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 1.25, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
               className="text-xs font-semibold text-sky-300/95"
             >
               {profile.hero_greeting}
@@ -97,9 +97,9 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
                         : { opacity: 0, y: '105%', rotateZ: 3, filter: 'blur(6px)' }
                     }
                     transition={{
-                      duration: 0.62,
-                      delay: 0.1 + i * 0.036,
-                      ease: [0.16, 1, 0.3, 1],
+                      duration: 1.05,
+                      delay: 0.22 + i * 0.068,
+                      ease: [0.22, 1, 0.36, 1],
                     }}
                     className="inline-block text-white will-change-transform"
                   >
@@ -120,9 +120,9 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
                         : { opacity: 0, y: '112%', scale: 0.9, filter: 'blur(8px)' }
                     }
                     transition={{
-                      duration: 0.68,
-                      delay: 0.28 + i * 0.052,
-                      ease: [0.16, 1, 0.3, 1],
+                      duration: 1.15,
+                      delay: 0.58 + i * 0.095,
+                      ease: [0.22, 1, 0.36, 1],
                     }}
                     className="animate-electric-gradient inline-block bg-gradient-to-r from-[#1d63ff] via-[#7dd3fc] to-[#2563eb] bg-clip-text text-transparent drop-shadow-[0_0_28px_rgba(37,99,235,0.58)] will-change-transform"
                   >
@@ -137,7 +137,7 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
           <motion.div
             initial={{ scaleX: 0, opacity: 0 }}
             animate={isVisible ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
-            transition={{ duration: 0.7, delay: 0.56, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1.2, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: 'left center' }}
             className="relative mt-4 h-[2.5px] w-36 overflow-hidden rounded-full bg-gradient-to-r from-[#2563eb] via-[#38bdf8]/70 to-transparent shadow-[0_0_16px_rgba(56,189,248,0.75)]"
             aria-hidden="true"
@@ -147,21 +147,21 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
 
           {/* Live typewriter role animation */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-            transition={{ duration: 0.5, delay: 0.36 }}
+            initial={{ opacity: 0, y: 14 }}
+            animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            transition={{ duration: 0.95, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
           >
             <TypewriterRoles tagline={profile.tagline} active={isVisible} />
           </motion.div>
 
           <motion.p
-            initial={{ opacity: 0, y: 18, filter: 'blur(4px)' }}
+            initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
             animate={
               isVisible
                 ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-                : { opacity: 0, y: 18, filter: 'blur(4px)' }
+                : { opacity: 0, y: 20, filter: 'blur(6px)' }
             }
-            transition={{ duration: 0.62, delay: 0.44, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1.05, delay: 1.0, ease: [0.22, 1, 0.36, 1] }}
             className="mt-3 max-w-lg text-sm leading-relaxed text-slate-300 sm:text-[15px]"
           >
             Mahasiswa Program Studi Ilmu Komputer di Universitas Negeri Medan dengan minat pada
@@ -170,9 +170,9 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
 
           {/* Exact paired buttons matching video: vivid blue primary + dark glass secondary */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-            transition={{ duration: 0.55, delay: 0.52, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+            transition={{ duration: 0.95, delay: 1.18, ease: [0.22, 1, 0.36, 1] }}
             className="mt-7 flex flex-wrap items-center gap-3"
           >
             <button
@@ -196,9 +196,9 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
 
           {/* FIND ME row matching the video exactly */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-            transition={{ duration: 0.5, delay: 0.6 }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 0.95, delay: 1.35, ease: [0.22, 1, 0.36, 1] }}
             className="mt-8 flex flex-wrap items-center gap-3"
           >
             <span className="text-[11px] font-semibold tracking-[0.18em] text-slate-400">
@@ -239,13 +239,13 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
 
         {/* Right: Sleek dark-glass Music Card styled identically to the video's right-side card */}
         <motion.div
-          initial={{ opacity: 0, x: 32, scale: 0.95, filter: 'blur(6px)' }}
+          initial={{ opacity: 0, x: 36, scale: 0.95, filter: 'blur(8px)' }}
           animate={
             isVisible
               ? { opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }
-              : { opacity: 0, x: 32, scale: 0.95, filter: 'blur(6px)' }
+              : { opacity: 0, x: 36, scale: 0.95, filter: 'blur(8px)' }
           }
-          transition={{ duration: 0.8, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 1.35, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-5"
         >
           <div className="rounded-2xl border border-white/10 bg-[#081124]/82 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-6">
