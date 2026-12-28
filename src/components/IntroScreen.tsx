@@ -5,13 +5,15 @@ interface IntroScreenProps {
   onComplete: () => void;
 }
 
-interface BoltSegment {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-  thickness: number;
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface Branch {
+  points: Point[];
   alpha: number;
+  width: number;
 }
 
 interface SwarmParticle {
@@ -21,74 +23,124 @@ interface SwarmParticle {
   vy: number;
   r: number;
   alpha: number;
-  white: boolean;
+  tint: 'white' | 'cyan' | 'blue';
   life: number;
   maxLife: number;
 }
 
-interface Star {
+interface BgStar {
   x: number;
   y: number;
   r: number;
   a: number;
-}
-
-function subdivideBolt(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  disp: number,
-  depth: number,
-  thickness: number,
-  alpha: number,
-  out: BoltSegment[]
-) {
-  if (depth === 0) {
-    out.push({ x1, y1, x2, y2, thickness, alpha });
-    return;
-  }
-  const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * disp;
-  const my = (y1 + y2) / 2 + (Math.random() - 0.5) * disp * 0.16;
-  subdivideBolt(x1, y1, mx, my, disp * 0.55, depth - 1, thickness, alpha, out);
-  subdivideBolt(mx, my, x2, y2, disp * 0.55, depth - 1, thickness, alpha, out);
-
-  if (depth >= 3 && Math.random() > 0.56) {
-    const bx = mx + (Math.random() - 0.5) * disp * 1.4;
-    const by = my + (Math.random() * 0.6 + 0.35) * disp * 0.9;
-    subdivideBolt(mx, my, bx, by, disp * 0.4, depth - 2, thickness * 0.42, alpha * 0.55, out);
-  }
+  phase: number;
 }
 
 /**
- * Generates an iconic S-curved vertical lightning spine closely matching the video (00:00-00:04).
+ * Smooth pseudo-noise using layered non-harmonic sines so the lightning
+ * writhes and flows continuously every single frame without harsh snapping.
  */
-function buildVideoLightning(width: number, height: number): BoltSegment[] {
-  const segs: BoltSegment[] = [];
-  const spine: [number, number][] = [
-    [width * 0.56, -24],
-    [width * 0.52, height * 0.14],
-    [width * 0.56, height * 0.28],
-    [width * 0.43, height * 0.45],
-    [width * 0.40, height * 0.60],
-    [width * 0.48, height * 0.78],
-    [width * 0.45, height + 24],
-  ];
-  const disp = Math.min(width * 0.085, 78);
-  for (let i = 0; i < spine.length - 1; i++) {
-    subdivideBolt(
-      spine[i][0],
-      spine[i][1],
-      spine[i + 1][0],
-      spine[i + 1][1],
-      disp,
-      5,
-      3.6,
-      1,
-      segs
-    );
+function flowNoise(u: number, time: number, seed: number): number {
+  return (
+    Math.sin(u * 13.7 - time * 4.8 + seed) * 0.42 +
+    Math.sin(u * 29.3 - time * 8.1 + seed * 1.9) * 0.28 +
+    Math.cos(u * 53.1 + time * 11.6 + seed * 0.7) * 0.17 +
+    Math.sin(u * 91.7 - time * 17.2 + seed * 3.1) * 0.13
+  );
+}
+
+/**
+ * Samples the signature S-curved lightning path from the reference video (00:00–00:04):
+ * top-right curve -> bold sweep left across center -> lower S-bend -> bottom exit.
+ */
+function sampleMainBolt(width: number, height: number, time: number): Point[] {
+  const steps = width < 640 ? 78 : 112;
+  const pts: Point[] = [];
+  const amp = Math.min(width * 0.055, 48);
+
+  // Control knots modeled directly from the video frames (00:00–00:04)
+  const driftX = Math.sin(time * 0.85) * width * 0.018;
+
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const y = -28 + u * (height + 56);
+
+    // Graceful S-curve spine matching the exact video silhouette
+    const baseS =
+      0.51 +
+      Math.sin(u * Math.PI * 1.9 + 0.38) * 0.105 +
+      Math.sin(u * Math.PI * 3.8 - 0.5) * 0.022 +
+      (u - 0.5) * -0.095;
+
+    // Continuous alive ripple that never freezes
+    const crackle =
+      flowNoise(u, time, 1.4) * amp * 0.72 +
+      flowNoise(u * 1.8, time * 1.45, 7.2) * amp * 0.28;
+
+    pts.push({
+      x: width * baseS + driftX + crackle,
+      y,
+    });
   }
-  return segs;
+
+  return pts;
+}
+
+/** Generates organic secondary forks that grow and ripple along the main bolt. */
+function sampleBranches(main: Point[], time: number, width: number): Branch[] {
+  const branches: Branch[] = [];
+  const branchSpecs = [
+    { u: 0.17, dir: -1, len: 0.14, seed: 2.1, phase: 0.0 },
+    { u: 0.27, dir: 1, len: 0.12, seed: 4.7, phase: 1.4 },
+    { u: 0.36, dir: -1, len: 0.10, seed: 6.3, phase: 2.6 },
+    { u: 0.48, dir: 1, len: 0.13, seed: 8.9, phase: 3.9 },
+    { u: 0.61, dir: -1, len: 0.15, seed: 11.2, phase: 5.1 },
+    { u: 0.74, dir: 1, len: 0.11, seed: 13.5, phase: 0.8 },
+    { u: 0.84, dir: -1, len: 0.10, seed: 15.8, phase: 2.2 },
+  ];
+
+  const maxSpan = Math.min(width * 0.22, 185);
+
+  for (const spec of branchSpecs) {
+    // Each fork breathes smoothly in and out so the arc feels genuinely electric
+    const pulse = 0.5 + 0.5 * Math.sin(time * 2.8 + spec.phase);
+    const flicker = 0.65 + 0.35 * Math.sin(time * 13.0 + spec.seed);
+    const alpha = Math.pow(pulse, 1.35) * flicker * 0.82;
+    if (alpha < 0.08) continue;
+
+    const idx = Math.min(main.length - 1, Math.max(0, Math.floor(spec.u * (main.length - 1))));
+    const origin = main[idx];
+    const segs = 12;
+    const pts: Point[] = [{ x: origin.x, y: origin.y }];
+    const lenPx = maxSpan * (0.65 + pulse * 0.65) * (spec.len / 0.13);
+
+    for (let s = 1; s <= segs; s++) {
+      const f = s / segs;
+      const wobble = flowNoise(f * 1.4 + spec.u, time * 1.6, spec.seed) * 26 * f;
+      pts.push({
+        x: origin.x + spec.dir * lenPx * f * 0.85 + wobble,
+        y: origin.y + lenPx * f * 0.78 + Math.cos(f * 9 + time * 5 + spec.seed) * 8 * f,
+      });
+    }
+
+    branches.push({
+      points: pts,
+      alpha,
+      width: 1.5 + pulse * 1.2,
+    });
+  }
+
+  return branches;
+}
+
+function strokePolyline(ctx: CanvasRenderingContext2D, pts: Point[]) {
+  if (pts.length < 2) return;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) {
+    ctx.lineTo(pts[i].x, pts[i].y);
+  }
+  ctx.stroke();
 }
 
 export function IntroScreen({ onComplete }: IntroScreenProps) {
@@ -98,11 +150,13 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
 
   const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
+  const progressRef = useRef(0);
+  const exitingRef = useRef(false);
 
   // Smooth auto-loading progress (0% -> 100%) and automatic entry with ZERO buttons
   useEffect(() => {
     const start = performance.now();
-    const loadDuration = 2900;
+    const loadDuration = 3400;
     let raf = 0;
     let exitTimer = 0;
     let finishTimer = 0;
@@ -110,17 +164,21 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
     const tick = (now: number) => {
       const elapsed = now - start;
       const t = Math.min(1, elapsed / loadDuration);
-      // Natural slightly eased acceleration matching the video counter feel
-      const eased = t < 0.7 ? t * 1.05 : 0.735 + ((t - 0.7) / 0.3) * 0.265;
+      // Smooth feel closely matching 00:01–00:04 in the video
+      const eased = t < 0.65 ? t * 1.04 : 0.676 + ((t - 0.65) / 0.35) * 0.324;
       const pct = Math.min(100, Math.round(eased * 100));
+      progressRef.current = t;
       setProgress(pct);
 
       if (t < 1) {
         raf = window.requestAnimationFrame(tick);
       } else {
         setProgress(100);
-        exitTimer = window.setTimeout(() => setExiting(true), 320);
-        finishTimer = window.setTimeout(() => onCompleteRef.current(), 800);
+        exitTimer = window.setTimeout(() => {
+          exitingRef.current = true;
+          setExiting(true);
+        }, 380);
+        finishTimer = window.setTimeout(() => onCompleteRef.current(), 900);
       }
     };
 
@@ -145,11 +203,8 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
     let rafId = 0;
     let width = 0;
     let height = 0;
-    let frame = 0;
-    let bolt: BoltSegment[] = [];
-    let boltAlpha = 1;
-    let flash = 0.28;
-    let stars: Star[] = [];
+    let startTime = performance.now();
+    let stars: BgStar[] = [];
     let particles: SwarmParticle[] = [];
 
     const resize = () => {
@@ -162,113 +217,175 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      stars = Array.from({ length: width < 640 ? 110 : 220 }, () => ({
+      stars = Array.from({ length: width < 640 ? 115 : 220 }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
         r: Math.random() * 1.35 + 0.25,
-        a: Math.random() * 0.75 + 0.2,
+        a: Math.random() * 0.72 + 0.18,
+        phase: Math.random() * Math.PI * 2,
       }));
-      bolt = buildVideoLightning(width, height);
-      burstParticles(width < 640 ? 160 : 340);
     };
 
-    const burstParticles = (amount: number) => {
-      if (bolt.length === 0) return;
-      for (let i = 0; i < amount; i++) {
-        const s = bolt[Math.floor(Math.random() * bolt.length)];
-        const spreadAngle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 2.4 + 0.25;
+    const spawnSwarm = (main: Point[], count: number, spreadBand: number) => {
+      if (main.length === 0) return;
+      const cap = width < 640 ? 320 : 620;
+      for (let i = 0; i < count; i++) {
+        // Focus horizontal stardust swarm across the center band like frame 00:01
+        const bandBias = Math.random() < 0.72;
+        const u = bandBias ? 0.22 + Math.random() * 0.56 : Math.random();
+        const idx = Math.min(main.length - 1, Math.floor(u * (main.length - 1)));
+        const p = main[idx];
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const speedX = side * (0.45 + Math.random() * (bandBias ? 3.2 : 1.7));
+        const speedY = (Math.random() - 0.5) * 0.85;
+        const roll = Math.random();
+
         particles.push({
-          x: s.x1 + (Math.random() - 0.5) * 90,
-          y: s.y1 + (Math.random() - 0.5) * 40,
-          vx: Math.cos(spreadAngle) * speed * 1.45,
-          vy: Math.sin(spreadAngle) * speed * 0.65,
-          r: Math.random() * 1.55 + 0.45,
-          alpha: Math.random() * 0.85 + 0.2,
-          white: Math.random() > 0.3,
+          x: p.x + (Math.random() - 0.5) * spreadBand,
+          y: p.y + (Math.random() - 0.5) * 44,
+          vx: speedX,
+          vy: speedY,
+          r: Math.random() * 1.55 + 0.4,
+          alpha: Math.random() * 0.82 + 0.18,
+          tint: roll > 0.42 ? 'white' : roll > 0.16 ? 'cyan' : 'blue',
           life: 0,
-          maxLife: 70 + Math.random() * 110,
+          maxLife: 65 + Math.random() * 95,
         });
       }
-      if (particles.length > (width < 640 ? 280 : 560)) {
-        particles = particles.slice(-Math.floor(width < 640 ? 280 : 560));
+      if (particles.length > cap) {
+        particles = particles.slice(-cap);
       }
     };
 
-    const render = () => {
-      frame++;
+    const render = (now: number) => {
+      const time = (now - startTime) / 1000;
+      const pVal = progressRef.current;
+
       ctx.clearRect(0, 0, width, height);
 
-      // Deep starry night sky
+      // 1. Twinkling deep-space starfield
       for (const st of stars) {
-        ctx.fillStyle = `rgba(232, 240, 255, ${st.a})`;
+        const twinkle = prefersReduced ? 1 : 0.7 + 0.3 * Math.sin(time * 2.2 + st.phase);
+        ctx.fillStyle = `rgba(232, 242, 255, ${st.a * twinkle})`;
         ctx.beginPath();
         ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      if (flash > 0.004) {
-        ctx.fillStyle = `rgba(29, 99, 255, ${flash * 0.24})`;
-        ctx.fillRect(0, 0, width, height);
-        flash *= 0.91;
-      }
+      // 2. Smooth continuously-moving S-curve lightning bolt & live forks
+      const main = sampleMainBolt(width, height, prefersReduced ? 0.4 : time);
+      const branches = sampleBranches(main, prefersReduced ? 0.4 : time, width);
 
-      if (!prefersReduced && frame % 95 === 0) {
-        bolt = buildVideoLightning(width, height);
-        boltAlpha = 1;
-        flash = 0.22;
-        burstParticles(width < 640 ? 75 : 140);
-      } else if (!prefersReduced && frame % 16 === 0) {
-        // Subtle electric crackle flicker along the bolt
-        boltAlpha = 0.78 + Math.random() * 0.22;
-        burstParticles(width < 640 ? 12 : 24);
-      }
-
-      // Multi-layer electric blue lightning glow matching video brightness
+      // Subtle atmospheric electric cloud/nebula glow hugging the S-curve (matches 00:00–00:04)
       ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const cloudStep = Math.max(8, Math.floor(main.length / 7));
+      for (let i = 0; i < main.length; i += cloudStep) {
+        const pt = main[i];
+        const radius = Math.min(width, height) * (0.22 + 0.04 * Math.sin(time * 2.5 + i));
+        const g = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, radius);
+        g.addColorStop(0, 'rgba(37, 99, 235, 0.24)');
+        g.addColorStop(0.42, 'rgba(29, 78, 216, 0.11)');
+        g.addColorStop(1, 'rgba(2, 6, 18, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Subtle rhythmic surge glow matching electrical energy pulses
+      const surge = prefersReduced
+        ? 0.9
+        : 0.84 + Math.sin(time * 6.5) * 0.09 + Math.sin(time * 19.3) * 0.07;
+
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Soft wide deep-blue bloom
-      ctx.beginPath();
-      for (const s of bolt) {
-        ctx.moveTo(s.x1, s.y1);
-        ctx.lineTo(s.x2, s.y2);
+      // Layer A: Wide deep cobalt bloom
+      ctx.strokeStyle = `rgba(29, 78, 216, ${0.30 * surge})`;
+      ctx.lineWidth = width < 640 ? 28 : 42;
+      strokePolyline(ctx, main);
+
+      // Layer B: Vibrant electric blue sheath
+      ctx.strokeStyle = `rgba(37, 130, 255, ${0.58 * surge})`;
+      ctx.lineWidth = width < 640 ? 13 : 18;
+      strokePolyline(ctx, main);
+
+      // Layer C: Luminous sky-cyan aura
+      ctx.strokeStyle = `rgba(125, 211, 252, ${0.88 * surge})`;
+      ctx.lineWidth = width < 640 ? 5.5 : 7.5;
+      strokePolyline(ctx, main);
+
+      // Layer D: Blazing pure-white core
+      ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, 0.98 * surge)})`;
+      ctx.lineWidth = width < 640 ? 2.1 : 2.7;
+      strokePolyline(ctx, main);
+
+      // Secondary rippling lightning forks
+      for (const b of branches) {
+        ctx.strokeStyle = `rgba(37, 128, 255, ${0.42 * b.alpha})`;
+        ctx.lineWidth = b.width * 5.2;
+        strokePolyline(ctx, b.points);
+
+        ctx.strokeStyle = `rgba(125, 211, 252, ${0.78 * b.alpha})`;
+        ctx.lineWidth = b.width * 2.1;
+        strokePolyline(ctx, b.points);
+
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.95 * b.alpha})`;
+        ctx.lineWidth = b.width * 0.85;
+        strokePolyline(ctx, b.points);
       }
-      ctx.strokeStyle = `rgba(29, 78, 216, ${0.32 * boltAlpha})`;
-      ctx.lineWidth = 34;
-      ctx.stroke();
 
-      ctx.strokeStyle = `rgba(37, 128, 255, ${0.58 * boltAlpha})`;
-      ctx.lineWidth = 14;
-      ctx.stroke();
-
-      ctx.strokeStyle = `rgba(125, 211, 252, ${0.88 * boltAlpha})`;
-      ctx.lineWidth = 5.5;
-      ctx.stroke();
-
-      ctx.strokeStyle = `rgba(255, 255, 255, ${0.98 * boltAlpha})`;
-      ctx.lineWidth = 2.1;
-      ctx.stroke();
+      // 3. Signature opening diagonal energy slash (frame 00:00 vibe)
+      if (!prefersReduced && time < 0.72) {
+        const slashAlpha = Math.sin((time / 0.72) * Math.PI) * 0.9;
+        const midPt = main[Math.floor(main.length * 0.25)];
+        const half = Math.min(width * 0.08, 64) * (0.6 + time * 0.7);
+        ctx.strokeStyle = `rgba(186, 230, 253, ${slashAlpha})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(midPt.x - half * 0.8, midPt.y + half * 0.75);
+        ctx.lineTo(midPt.x + half * 0.8, midPt.y - half * 0.75);
+        ctx.stroke();
+      }
       ctx.restore();
 
-      // Dense glowing particle swarm dispersing horizontally (exact 00:01–00:03 video effect!)
+      // 4. Video-accurate horizontal particle cloud burst (peaks around 00:01–00:02)
+      if (!prefersReduced) {
+        const spawnBurst =
+          time < 1.15
+            ? width < 640
+              ? 12
+              : 22
+            : pVal < 0.95
+              ? width < 640
+                ? 5
+                : 9
+              : 3;
+        spawnSwarm(main, spawnBurst, time < 1.2 ? 90 : 34);
+      }
+
+      // Update & render glowing particle swarm
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.life++;
         if (!prefersReduced) {
-          p.x += p.vx;
+          p.x += p.vx * (exitingRef.current ? 1.8 : 1);
           p.y += p.vy;
-          p.vx *= 0.992;
+          p.vx *= 0.988;
+          p.vy *= 0.992;
         }
         const fade = Math.max(0, 1 - p.life / p.maxLife);
         if (fade <= 0) {
           particles.splice(i, 1);
           continue;
         }
-        ctx.fillStyle = p.white
-          ? `rgba(255, 255, 255, ${p.alpha * fade})`
-          : `rgba(96, 195, 255, ${p.alpha * fade})`;
+        ctx.fillStyle =
+          p.tint === 'white'
+            ? `rgba(255, 255, 255, ${p.alpha * fade})`
+            : p.tint === 'cyan'
+              ? `rgba(125, 211, 252, ${p.alpha * fade})`
+              : `rgba(59, 130, 246, ${p.alpha * fade})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -280,19 +397,23 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
     };
 
     resize();
-    render();
+    // Seed initial particle burst right away so frame 1 already feels electric
+    const initialMain = sampleMainBolt(width, height, 0.2);
+    spawnSwarm(initialMain, width < 640 ? 110 : 220, 72);
+    rafId = window.requestAnimationFrame(render);
+
     window.addEventListener('resize', resize, { passive: true });
     return () => {
       window.removeEventListener('resize', resize);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      window.cancelAnimationFrame(rafId);
     };
   }, []);
 
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      animate={{ opacity: exiting ? 0 : 1, scale: exiting ? 1.04 : 1 }}
-      transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+      animate={{ opacity: exiting ? 0 : 1, scale: exiting ? 1.035 : 1 }}
+      transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#01030a] px-6 text-center select-none"
     >
       <canvas
@@ -301,42 +422,42 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
         aria-hidden="true"
       />
 
-      {/* Soft dark radial vignette for crisp typography contrast over lightning */}
+      {/* Soft dark vignette around edges while keeping the glowing lightning spine vivid */}
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(2,6,18,0.28)_0%,rgba(1,4,12,0.58)_62%,#01030a_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(2,6,18,0.18)_0%,rgba(1,4,12,0.52)_64%,#01030a_100%)]"
         aria-hidden="true"
       />
 
       <div className="relative z-10 flex w-full max-w-3xl flex-col items-center">
         {/* Exact 2-line Welcome headline from 00:02–00:04 of the video */}
         <motion.h1
-          initial={{ opacity: 0, y: 14, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.65, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="font-display text-[clamp(2.35rem,7.8vw,4.9rem)] font-bold leading-[1.06] tracking-tight"
+          initial={{ opacity: 0, y: 14, scale: 0.96, filter: 'blur(8px)' }}
+          animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+          transition={{ duration: 0.72, delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
+          className="font-display text-[clamp(2.3rem,7.8vw,4.9rem)] font-bold leading-[1.06] tracking-tight"
         >
-          <span className="block text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+          <span className="block text-white drop-shadow-[0_4px_26px_rgba(0,0,0,0.88)]">
             Welcome To My
           </span>
-          <span className="block bg-gradient-to-b from-[#3b82f6] via-[#2563eb] to-[#1d4ed8] bg-clip-text text-transparent drop-shadow-[0_0_32px_rgba(37,99,235,0.68)]">
+          <span className="block bg-gradient-to-b from-[#60a5fa] via-[#2563eb] to-[#1d4ed8] bg-clip-text text-transparent drop-shadow-[0_0_34px_rgba(37,99,235,0.78)]">
             Portfolio Website
           </span>
         </motion.h1>
 
-        {/* Exact Loading label + thin horizontal bar + % counter (00:01–00:04) */}
+        {/* Exact Loading label + thin horizontal white bar + % counter (00:01–00:04) */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.35 }}
-          className="mt-7 w-full max-w-[290px] sm:max-w-[340px]"
+          transition={{ duration: 0.52, delay: 0.25 }}
+          className="mt-7 w-full max-w-[290px] sm:max-w-[360px]"
         >
-          <div className="mb-2 flex items-center justify-between text-xs font-semibold text-white/90">
+          <div className="mb-2 flex items-center justify-between text-xs font-semibold text-white/95">
             <span>Loading</span>
             <span className="font-mono tabular-nums text-white">{progress}%</span>
           </div>
           <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/20">
             <div
-              className="h-full rounded-full bg-white shadow-[0_0_14px_rgba(56,189,248,0.9)] transition-[width] duration-75"
+              className="h-full rounded-full bg-white shadow-[0_0_16px_rgba(125,211,252,0.95)] transition-[width] duration-75"
               style={{ width: `${progress}%` }}
             />
           </div>
