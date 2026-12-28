@@ -1,0 +1,6 @@
+{
+  "name": "Muhammad Rafif — Personal Portfolio",
+  "description": "Personal portfolio website for Muhammad Rafif, Computer Science Student at Universitas Negeri Medan, featuring a cinematic lightning intro, background music controls, Supabase-backed content, and a private admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
