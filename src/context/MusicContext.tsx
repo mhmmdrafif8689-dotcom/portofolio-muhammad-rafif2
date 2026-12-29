@@ -41,6 +41,9 @@ export function MusicProvider({ children }: { children: ReactNode }) {
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const userManuallyStoppedRef = useRef(false);
+  const wasPlayingBeforeHideRef = useRef(false);
+  const safeUrlRef = useRef<string | null>(safeUrl);
+  safeUrlRef.current = safeUrl;
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -59,7 +62,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Prepare HTMLAudioElement strictly for owner-uploaded MP3 (zero synthetic noise)
+  // Prepare HTMLAudioElement strictly for owner-uploaded MP3 + auto-stop when leaving page
   useEffect(() => {
     const audio = new Audio();
     audio.loop = true;
@@ -79,9 +82,39 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       setPlaybackError('Audio file could not be played.');
     };
     const onEnded = () => {
-      if (userManuallyStoppedRef.current) return;
+      if (userManuallyStoppedRef.current || document.hidden) return;
       audio.currentTime = 0;
       audio.play().catch(() => {});
+    };
+
+    // Pause immediately when user switches tab, minimizes browser, locks phone, or leaves site
+    const pauseForBackground = () => {
+      if (!audio.paused) {
+        wasPlayingBeforeHideRef.current = true;
+        audio.pause();
+      } else {
+        wasPlayingBeforeHideRef.current = false;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        pauseForBackground();
+      } else if (
+        safeUrlRef.current &&
+        !userManuallyStoppedRef.current &&
+        wasPlayingBeforeHideRef.current
+      ) {
+        wasPlayingBeforeHideRef.current = false;
+        audio.play().catch(() => {
+          setAutoplayBlocked(true);
+        });
+      }
+    };
+
+    const handlePageHide = () => {
+      wasPlayingBeforeHideRef.current = false;
+      audio.pause();
     };
 
     audio.addEventListener('play', onPlay);
@@ -90,6 +123,9 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     audio.addEventListener('loadedmetadata', onMeta);
     audio.addEventListener('error', onError);
     audio.addEventListener('ended', onEnded);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('beforeunload', handlePageHide);
 
     return () => {
       audio.pause();
@@ -99,34 +135,36 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       audio.removeEventListener('loadedmetadata', onMeta);
       audio.removeEventListener('error', onError);
       audio.removeEventListener('ended', onEnded);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('beforeunload', handlePageHide);
       audio.src = '';
     };
   }, []);
 
-  const startPlayback = useCallback(async () => {
-    setPlaybackError(null);
-    if (!safeUrl) {
-      setIsPlaying(false);
-      setAutoplayBlocked(false);
-      return false;
-    }
-
-    setMusicEnabled(true);
+  const attemptDirectPlay = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio) return false;
-    try {
-      await audio.play();
-      setIsPlaying(true);
-      setAutoplayBlocked(false);
-      return true;
-    } catch {
-      setAutoplayBlocked(true);
-      setIsPlaying(false);
-      return false;
+    if (!audio || !safeUrlRef.current || document.hidden || userManuallyStoppedRef.current) {
+      return Promise.resolve(false);
     }
-  }, [safeUrl]);
+    setPlaybackError(null);
+    setMusicEnabled(true);
+    // Call audio.play() synchronously so mobile browsers preserve the user gesture token
+    return audio
+      .play()
+      .then(() => {
+        setIsPlaying(true);
+        setAutoplayBlocked(false);
+        return true;
+      })
+      .catch(() => {
+        setAutoplayBlocked(true);
+        setIsPlaying(false);
+        return false;
+      });
+  }, []);
 
-  // Load owner MP3 source whenever it changes; stay completely silent if no track exists
+  // Load owner MP3 source whenever it changes & immediately attempt autoplay
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -140,6 +178,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       setDuration(0);
       setIsPlaying(false);
       setAutoplayBlocked(false);
+      wasPlayingBeforeHideRef.current = false;
       return;
     }
 
@@ -148,28 +187,34 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       audio.load();
     }
 
-    if (!userManuallyStoppedRef.current) {
-      void startPlayback();
+    if (!userManuallyStoppedRef.current && !document.hidden) {
+      void attemptDirectPlay();
     }
-  }, [safeUrl, startPlayback]);
+  }, [safeUrl, attemptDirectPlay]);
 
-  // If browser blocked immediate autoplay of uploaded MP3, start on first user gesture
+  // Synchronous first-gesture unlock (tap/click/scroll/key) for Android Chrome & iOS Safari
+  // Attached whenever a track exists and isn't playing yet (unless user manually paused/stopped it)
   useEffect(() => {
-    if (!hasTrack || !autoplayBlocked || userManuallyStoppedRef.current) return;
+    if (!hasTrack || isPlaying || userManuallyStoppedRef.current) return;
 
-    const unlockOnGesture = () => {
-      if (userManuallyStoppedRef.current) return;
-      void startPlayback();
+    const unlockNow = () => {
+      if (userManuallyStoppedRef.current || document.hidden) return;
+      void attemptDirectPlay();
     };
 
-    const events: (keyof WindowEventMap)[] = ['pointerdown', 'touchstart', 'click', 'keydown'];
-    events.forEach((evt) =>
-      window.addEventListener(evt, unlockOnGesture, { once: true, passive: true })
-    );
+    const events: (keyof WindowEventMap)[] = [
+      'pointerdown',
+      'touchstart',
+      'touchend',
+      'click',
+      'keydown',
+      'wheel',
+    ];
+    events.forEach((evt) => window.addEventListener(evt, unlockNow, { passive: true }));
     return () => {
-      events.forEach((evt) => window.removeEventListener(evt, unlockOnGesture));
+      events.forEach((evt) => window.removeEventListener(evt, unlockNow));
     };
-  }, [hasTrack, autoplayBlocked, startPlayback]);
+  }, [hasTrack, isPlaying, attemptDirectPlay]);
 
   useEffect(() => {
     syncOutputGain(volume, isMuted);
@@ -179,11 +224,12 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     if (!safeUrl) return;
     userManuallyStoppedRef.current = false;
     setIsMuted(false);
-    await startPlayback();
-  }, [safeUrl, startPlayback]);
+    await attemptDirectPlay();
+  }, [safeUrl, attemptDirectPlay]);
 
   const disableMusic = useCallback(() => {
     userManuallyStoppedRef.current = true;
+    wasPlayingBeforeHideRef.current = false;
     setMusicEnabled(false);
     setAutoplayBlocked(false);
     setIsPlaying(false);
@@ -194,13 +240,14 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     if (!safeUrl) return;
     if (isPlaying) {
       userManuallyStoppedRef.current = true;
+      wasPlayingBeforeHideRef.current = false;
       setIsPlaying(false);
       audioRef.current?.pause();
       return;
     }
     userManuallyStoppedRef.current = false;
-    await startPlayback();
-  }, [isPlaying, safeUrl, startPlayback]);
+    await attemptDirectPlay();
+  }, [isPlaying, safeUrl, attemptDirectPlay]);
 
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => !prev);
