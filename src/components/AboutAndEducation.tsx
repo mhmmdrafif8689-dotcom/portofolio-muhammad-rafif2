@@ -26,7 +26,7 @@ interface AboutAndEducationProps {
 }
 
 const reveal = {
-  initial: { opacity: 0, y: 26, filter: 'blur(8px)' },
+  initial: { opacity: 0, y: 26, filter: 'blur(6px)' },
   whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
   viewport: { once: true, amount: 0.12 },
   transition: { duration: 1.15, ease: [0.22, 1, 0.36, 1] as const },
@@ -71,10 +71,10 @@ export function AboutAndEducation({
         <div className="mt-8 grid items-center gap-10 lg:grid-cols-12 lg:gap-6">
           {/* Left slides in from left */}
           <motion.div
-            initial={{ opacity: 0, x: -32, filter: 'blur(8px)' }}
+            initial={{ opacity: 0, x: -32, filter: 'blur(6px)' }}
             whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
             viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: 1.25, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.25, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-start text-left lg:col-span-4"
           >
             <p className="font-display text-3xl font-bold tracking-tight text-[#2563eb] sm:text-4xl">
@@ -95,12 +95,16 @@ export function AboutAndEducation({
 
           {/* Center: True Transparent Cutout Organic Armor Transformation with dramatic scale reveal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 28, filter: 'blur(10px)' }}
+            initial={{ opacity: 0, scale: 0.88, y: 28, filter: 'blur(8px)' }}
             whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
             viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: 1.45, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col items-center lg:col-span-4"
+            transition={{ duration: 1.38, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex flex-col items-center lg:col-span-4"
           >
+            <div
+              aria-hidden="true"
+              className="animate-hero-aura pointer-events-none absolute -inset-x-4 bottom-8 top-6 -z-10 rounded-full bg-[radial-gradient(circle_at_50%_45%,rgba(37,99,235,0.34),rgba(56,189,248,0.12)_48%,transparent_72%)] blur-2xl"
+            />
             {mounted && (
               <MorphPortraitStage
                 baseSrc={basePortraitSrc}
@@ -115,10 +119,10 @@ export function AboutAndEducation({
 
           {/* Right slides in from right */}
           <motion.div
-            initial={{ opacity: 0, x: 32, filter: 'blur(8px)' }}
+            initial={{ opacity: 0, x: 32, filter: 'blur(6px)' }}
             whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
             viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: 1.25, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.25, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-start text-left lg:col-span-4"
           >
             <p className="text-sm leading-[1.78] text-slate-300 sm:text-[15px] whitespace-pre-line">

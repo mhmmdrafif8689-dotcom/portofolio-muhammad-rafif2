@@ -22,7 +22,8 @@ interface MusicContextValue {
   musicEnabled: boolean;
   autoplayBlocked: boolean;
   playbackError: string | null;
-  enableAndPlay: () => Promise<void>;
+  enableAndPlay: (restart?: boolean) => Promise<void>;
+  pauseForIntro: () => void;
   disableMusic: () => void;
   togglePlayPause: () => Promise<void>;
   toggleMute: () => void;
@@ -51,6 +52,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [musicEnabled, setMusicEnabled] = useState(true);
+  const [autoPlayArmed, setAutoPlayArmed] = useState(false);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
 
@@ -164,7 +166,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
-  // Load owner MP3 source whenever it changes & immediately attempt autoplay
+  // Preload owner MP3 source immediately during intro so playback has ZERO delay when portfolio appears
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -182,20 +184,20 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    if (audio.src !== safeUrl) {
+    if (audio.getAttribute('src') !== safeUrl) {
       audio.src = safeUrl;
       audio.load();
     }
 
-    if (!userManuallyStoppedRef.current && !document.hidden) {
+    // Never autoplay while intro is still visible — wait until portfolio arms playback
+    if (autoPlayArmed && !userManuallyStoppedRef.current && !document.hidden) {
       void attemptDirectPlay();
     }
-  }, [safeUrl, attemptDirectPlay]);
+  }, [safeUrl, autoPlayArmed, attemptDirectPlay]);
 
-  // Synchronous first-gesture unlock (tap/click/scroll/key) for Android Chrome & iOS Safari
-  // Attached whenever a track exists and isn't playing yet (unless user manually paused/stopped it)
+  // Synchronous first-gesture unlock (tap/click/key/wheel) ONLY after intro has ended and portfolio is shown
   useEffect(() => {
-    if (!hasTrack || isPlaying || userManuallyStoppedRef.current) return;
+    if (!autoPlayArmed || !hasTrack || isPlaying || userManuallyStoppedRef.current) return;
 
     const unlockNow = () => {
       if (userManuallyStoppedRef.current || document.hidden) return;
@@ -214,18 +216,46 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     return () => {
       events.forEach((evt) => window.removeEventListener(evt, unlockNow));
     };
-  }, [hasTrack, isPlaying, attemptDirectPlay]);
+  }, [autoPlayArmed, hasTrack, isPlaying, attemptDirectPlay]);
 
   useEffect(() => {
     syncOutputGain(volume, isMuted);
   }, [volume, isMuted, syncOutputGain]);
 
-  const enableAndPlay = useCallback(async () => {
-    if (!safeUrl) return;
-    userManuallyStoppedRef.current = false;
-    setIsMuted(false);
-    await attemptDirectPlay();
-  }, [safeUrl, attemptDirectPlay]);
+  const enableAndPlay = useCallback(
+    async (restart = false) => {
+      setAutoPlayArmed(true);
+      if (!safeUrlRef.current) return;
+      userManuallyStoppedRef.current = false;
+      setIsMuted(false);
+      const audio = audioRef.current;
+      if (audio && restart) {
+        try {
+          audio.currentTime = 0;
+        } catch {
+          // Ignore seek errors before metadata finishes buffering
+        }
+      }
+      await attemptDirectPlay();
+    },
+    [attemptDirectPlay]
+  );
+
+  const pauseForIntro = useCallback(() => {
+    setAutoPlayArmed(false);
+    wasPlayingBeforeHideRef.current = false;
+    setAutoplayBlocked(false);
+    setIsPlaying(false);
+    const audio = audioRef.current;
+    if (audio) {
+      audio.pause();
+      try {
+        audio.currentTime = 0;
+      } catch {
+        // Ignore seek errors before metadata loads
+      }
+    }
+  }, []);
 
   const disableMusic = useCallback(() => {
     userManuallyStoppedRef.current = true;
@@ -245,6 +275,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       audioRef.current?.pause();
       return;
     }
+    setAutoPlayArmed(true);
     userManuallyStoppedRef.current = false;
     await attemptDirectPlay();
   }, [isPlaying, safeUrl, attemptDirectPlay]);
@@ -274,6 +305,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       autoplayBlocked,
       playbackError,
       enableAndPlay,
+      pauseForIntro,
       disableMusic,
       togglePlayPause,
       toggleMute,
@@ -291,6 +323,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       autoplayBlocked,
       playbackError,
       enableAndPlay,
+      pauseForIntro,
       disableMusic,
       togglePlayPause,
       toggleMute,

@@ -44,7 +44,7 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
   return (
     <section
       id="home"
-      className="relative flex min-h-[100svh] items-center px-5 pb-20 pt-24 sm:px-8 md:pb-24 md:pt-28"
+      className="relative flex min-h-[100svh] items-center px-5 pb-28 pt-20 sm:px-8 md:pb-24 md:pt-28"
     >
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left: Bold white-over-electric-blue stacked headline exactly matching the video */}
@@ -67,7 +67,7 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
                   ? { opacity: 1, letterSpacing: '0.24em', filter: 'blur(0px)' }
                   : { opacity: 0, letterSpacing: '0.42em', filter: 'blur(4px)' }
               }
-              transition={{ duration: 1.25, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.15, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               className="text-xs font-semibold text-sky-300/95"
             >
               {profile.hero_greeting}
@@ -97,8 +97,8 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
                         : { opacity: 0, y: '105%', rotateZ: 3, filter: 'blur(6px)' }
                     }
                     transition={{
-                      duration: 1.05,
-                      delay: 0.22 + i * 0.068,
+                      duration: 0.98,
+                      delay: 0.14 + i * 0.06,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     className="inline-block text-white will-change-transform"
@@ -120,11 +120,11 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
                         : { opacity: 0, y: '112%', scale: 0.9, filter: 'blur(8px)' }
                     }
                     transition={{
-                      duration: 1.15,
-                      delay: 0.58 + i * 0.095,
+                      duration: 1.08,
+                      delay: 0.45 + i * 0.088,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="animate-electric-gradient inline-block bg-gradient-to-r from-[#1d63ff] via-[#7dd3fc] to-[#2563eb] bg-clip-text text-transparent drop-shadow-[0_0_28px_rgba(37,99,235,0.58)] will-change-transform"
+                    className="animate-electric-gradient inline-block bg-gradient-to-r from-[#1d63ff] via-[#7dd3fc] to-[#2563eb] bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(56,189,248,0.62)] will-change-transform"
                   >
                     {char === ' ' ? '\u00A0' : char}
                   </motion.span>
@@ -155,13 +155,9 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
           </motion.div>
 
           <motion.p
-            initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
-            animate={
-              isVisible
-                ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-                : { opacity: 0, y: 20, filter: 'blur(6px)' }
-            }
-            transition={{ duration: 1.05, delay: 1.0, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+            transition={{ duration: 0.95, delay: 0.88, ease: [0.22, 1, 0.36, 1] }}
             className="mt-3 max-w-lg text-sm leading-relaxed text-slate-300 sm:text-[15px]"
           >
             Mahasiswa Program Studi Ilmu Komputer di Universitas Negeri Medan dengan minat pada
@@ -239,16 +235,20 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
 
         {/* Right: Sleek dark-glass Music Card styled identically to the video's right-side card */}
         <motion.div
-          initial={{ opacity: 0, x: 36, scale: 0.95, filter: 'blur(8px)' }}
+          initial={{ opacity: 0, x: 32, scale: 0.95, filter: 'blur(8px)' }}
           animate={
             isVisible
               ? { opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }
-              : { opacity: 0, x: 36, scale: 0.95, filter: 'blur(8px)' }
+              : { opacity: 0, x: 32, scale: 0.95, filter: 'blur(8px)' }
           }
-          transition={{ duration: 1.35, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.2, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-5"
         >
-          <div className="rounded-2xl border border-white/10 bg-[#081124]/82 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-6">
+          <motion.div
+            animate={isVisible ? { y: [0, -6, 0] } : { y: 0 }}
+            transition={{ duration: 6.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="rounded-2xl border border-white/12 bg-[#081124]/84 p-5 shadow-[0_24px_65px_rgba(0,0,0,0.65),0_0_40px_-18px_rgba(37,99,235,0.45)] backdrop-blur-xl transition-colors hover:border-sky-400/30 sm:p-6"
+          >
             <h2 className="font-display text-2xl font-bold tracking-tight text-white">
               Soundtrack
             </h2>
@@ -261,13 +261,34 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
             {/* Inner dark audio player box matching the video's Spotify-style geometry */}
             <div className="mt-5 rounded-xl border border-white/10 bg-[#101828]/90 p-4">
               <div className="flex items-center gap-4">
-                {/* Album cover square with subtle electric blue wave graphic */}
-                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[radial-gradient(circle_at_30%_25%,#2563eb_0%,#0c204d_55%,#020612_100%)] shadow-inner">
-                  <Music2
-                    className={`h-7 w-7 text-sky-200 transition-transform duration-500 ${
-                      isPlaying ? 'scale-105' : 'opacity-80'
-                    }`}
-                  />
+                {/* Album cover square with subtle electric blue wave graphic & live glow ring */}
+                <div className="relative h-16 w-16 shrink-0">
+                  {isPlaying && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -inset-1 rounded-xl bg-gradient-to-tr from-blue-600/60 via-sky-400/70 to-blue-500/40 blur-md animate-pulse"
+                    />
+                  )}
+                  <div className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg bg-[radial-gradient(circle_at_30%_25%,#2563eb_0%,#0c204d_55%,#020612_100%)] shadow-inner ring-1 ring-white/10">
+                    {isPlaying ? (
+                      <div className="flex h-7 items-end gap-1" aria-hidden="true">
+                        <span
+                          className="animate-eq-bar h-full w-1.5 rounded-full bg-sky-200 shadow-[0_0_8px_rgba(125,211,252,0.85)]"
+                          style={{ animationDuration: '0.92s', animationDelay: '0s' }}
+                        />
+                        <span
+                          className="animate-eq-bar h-full w-1.5 rounded-full bg-white shadow-[0_0_10px_rgba(186,230,253,0.95)]"
+                          style={{ animationDuration: '0.72s', animationDelay: '0.2s' }}
+                        />
+                        <span
+                          className="animate-eq-bar h-full w-1.5 rounded-full bg-sky-300 shadow-[0_0_8px_rgba(56,189,248,0.85)]"
+                          style={{ animationDuration: '1.08s', animationDelay: '0.4s' }}
+                        />
+                      </div>
+                    ) : (
+                      <Music2 className="h-7 w-7 text-sky-200/80 transition-transform duration-500" />
+                    )}
+                  </div>
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -346,7 +367,7 @@ export function HeroSection({ profile, socialLinks, isVisible = true }: HeroSect
                 </span>
               </div>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

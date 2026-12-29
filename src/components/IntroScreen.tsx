@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
 interface IntroScreenProps {
+  onExitStart?: () => void;
   onComplete: () => void;
 }
 
@@ -143,9 +144,11 @@ function strokePolyline(ctx: CanvasRenderingContext2D, pts: Point[]) {
   ctx.stroke();
 }
 
-export function IntroScreen({ onComplete }: IntroScreenProps) {
+export function IntroScreen({ onExitStart, onComplete }: IntroScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onExitStartRef = useRef(onExitStart);
   const onCompleteRef = useRef(onComplete);
+  onExitStartRef.current = onExitStart;
   onCompleteRef.current = onComplete;
 
   const [progress, setProgress] = useState(0);
@@ -174,11 +177,13 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
         raf = window.requestAnimationFrame(tick);
       } else {
         setProgress(100);
+        // Brief beat at 100%, then crisp switch straight into the portfolio view
         exitTimer = window.setTimeout(() => {
           exitingRef.current = true;
           setExiting(true);
-        }, 620);
-        finishTimer = window.setTimeout(() => onCompleteRef.current(), 1550);
+          onExitStartRef.current?.();
+        }, 90);
+        finishTimer = window.setTimeout(() => onCompleteRef.current(), 410);
       }
     };
 
@@ -318,21 +323,40 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
 
       // Layer D: Blazing pure-white core
       ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, 0.98 * surge)})`;
-      ctx.lineWidth = width < 640 ? 2.1 : 2.7;
+      ctx.lineWidth = width < 640 ? 2.2 : 2.9;
       strokePolyline(ctx, main);
+
+      // Layer E: Traveling electric plasma pulses racing down the bolt spine
+      if (!prefersReduced && main.length > 2) {
+        const pulseCount = 3;
+        for (let k = 0; k < pulseCount; k++) {
+          const uPulse = ((time * 0.46 + k / pulseCount) % 1);
+          const idx = Math.min(main.length - 1, Math.floor(uPulse * (main.length - 1)));
+          const pt = main[idx];
+          const beadR = width < 640 ? 18 : 26;
+          const bead = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, beadR);
+          bead.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          bead.addColorStop(0.28, 'rgba(125, 211, 252, 0.72)');
+          bead.addColorStop(1, 'rgba(37, 99, 235, 0)');
+          ctx.fillStyle = bead;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, beadR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
       // Secondary rippling lightning forks
       for (const b of branches) {
-        ctx.strokeStyle = `rgba(37, 128, 255, ${0.42 * b.alpha})`;
-        ctx.lineWidth = b.width * 5.2;
+        ctx.strokeStyle = `rgba(37, 128, 255, ${0.46 * b.alpha})`;
+        ctx.lineWidth = b.width * 5.4;
         strokePolyline(ctx, b.points);
 
-        ctx.strokeStyle = `rgba(125, 211, 252, ${0.78 * b.alpha})`;
-        ctx.lineWidth = b.width * 2.1;
+        ctx.strokeStyle = `rgba(125, 211, 252, ${0.84 * b.alpha})`;
+        ctx.lineWidth = b.width * 2.2;
         strokePolyline(ctx, b.points);
 
-        ctx.strokeStyle = `rgba(255, 255, 255, ${0.95 * b.alpha})`;
-        ctx.lineWidth = b.width * 0.85;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.96 * b.alpha})`;
+        ctx.lineWidth = b.width * 0.9;
         strokePolyline(ctx, b.points);
       }
 
@@ -413,7 +437,7 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
     <motion.div
       initial={{ opacity: 1 }}
       animate={{ opacity: exiting ? 0 : 1, scale: exiting ? 1.03 : 1 }}
-      transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#01030a] px-6 text-center select-none"
     >
       <canvas

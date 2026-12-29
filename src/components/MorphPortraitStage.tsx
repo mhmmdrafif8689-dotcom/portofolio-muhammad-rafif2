@@ -178,6 +178,7 @@ export function MorphPortraitStage({ baseSrc, altSrc, altText }: MorphPortraitSt
     let dpr = 1;
     let startTime = performance.now();
     let sparks: EdgeSpark[] = [];
+    let isInView = true;
 
     const resize = () => {
       const rect = canvas.parentElement?.getBoundingClientRect();
@@ -241,6 +242,10 @@ export function MorphPortraitStage({ baseSrc, altSrc, altText }: MorphPortraitSt
     };
 
     const render = (now: number) => {
+      if (!isInView || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const elapsedSec = (now - startTime) / 1000;
       ctx.clearRect(0, 0, width, height);
 
@@ -350,10 +355,31 @@ export function MorphPortraitStage({ baseSrc, altSrc, altText }: MorphPortraitSt
     const observer = new ResizeObserver(resize);
     if (canvas.parentElement) observer.observe(canvas.parentElement);
 
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        const nextVisible = Boolean(entry?.isIntersecting);
+        isInView = nextVisible;
+        if (nextVisible && !document.hidden && rafId === 0 && !disposed) {
+          rafId = window.requestAnimationFrame(render);
+        }
+      },
+      { rootMargin: '120px' }
+    );
+    if (stageRef.current) visibilityObserver.observe(stageRef.current);
+
+    const onVisibilityChange = () => {
+      if (!document.hidden && isInView && rafId === 0 && !disposed) {
+        rafId = window.requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     return () => {
       disposed = true;
       observer.disconnect();
-      window.cancelAnimationFrame(rafId);
+      visibilityObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [baseSrc, altSrc]);
 

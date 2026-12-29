@@ -64,10 +64,10 @@ export function ContactAndFooter({
         <div className="mx-auto max-w-6xl">
           {/* Centered Bold Heading matching 00:41 of video */}
           <motion.div
-            initial={{ opacity: 0, y: 26, filter: 'blur(8px)' }}
+            initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.12, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-center text-center"
           >
             <h2 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold tracking-tight text-white">
@@ -87,11 +87,11 @@ export function ContactAndFooter({
           <div className="mt-10 grid gap-6 lg:grid-cols-12 lg:items-start">
             {/* Left column: Contact Form card */}
             <motion.div
-              initial={{ opacity: 0, x: -32, filter: 'blur(6px)' }}
+              initial={{ opacity: 0, x: -30, filter: 'blur(6px)' }}
               whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
               viewport={{ once: true, amount: 0.12 }}
               transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-2xl border border-white/10 bg-[#071126]/85 p-6 backdrop-blur-xl sm:p-7 lg:col-span-7"
+              className="rounded-2xl border border-white/10 bg-[#071126]/85 p-5 backdrop-blur-xl sm:p-7 lg:col-span-7"
             >
               <h3 className="font-display text-2xl font-bold text-[#2563eb]">Hubungi</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-400">
@@ -192,10 +192,10 @@ export function ContactAndFooter({
 
             {/* Right column: Stacked FIND ME social row cards matching 00:43–00:45 of video */}
             <motion.div
-              initial={{ opacity: 0, x: 32, filter: 'blur(6px)' }}
+              initial={{ opacity: 0, x: 30, filter: 'blur(6px)' }}
               whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
               viewport={{ once: true, amount: 0.12 }}
-              transition={{ duration: 1.15, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.15, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-5 lg:col-span-5"
             >
               <div className="rounded-2xl border border-white/10 bg-[#071126]/85 p-6 backdrop-blur-xl">
@@ -212,9 +212,9 @@ export function ContactAndFooter({
                           href={href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex min-h-[54px] items-center gap-3.5 rounded-xl border border-white/8 bg-[#0c1832]/85 px-4 transition-colors hover:border-sky-400/40 hover:bg-[#112247]"
+                          className="group flex min-h-[54px] items-center gap-3.5 rounded-xl border border-white/8 bg-[#0c1832]/85 px-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-400/45 hover:bg-[#112247] hover:shadow-[0_10px_28px_-10px_rgba(37,99,235,0.55)]"
                         >
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600/20 text-sky-300">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600/20 text-sky-300 transition-transform duration-300 group-hover:scale-110">
                             <SocialIcon platform={social.platform} className="h-4 w-4" />
                           </div>
                           <div className="min-w-0">

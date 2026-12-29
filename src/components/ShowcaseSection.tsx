@@ -47,10 +47,10 @@ export function ShowcaseSection({ skills }: ShowcaseSectionProps) {
     <section id="skills" className="relative scroll-mt-14 px-5 py-20 sm:px-8 md:scroll-mt-24 md:py-28">
       <div className="mx-auto max-w-6xl">
         <motion.div
-          initial={{ opacity: 0, y: 26, filter: 'blur(8px)' }}
+          initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
           whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.12, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col items-center text-center"
         >
           <h2 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold tracking-tight text-white">
@@ -69,27 +69,38 @@ export function ShowcaseSection({ skills }: ShowcaseSectionProps) {
           </p>
         </motion.div>
 
-        {/* Interactive category filter row */}
+        {/* Interactive category filter row with gliding liquid-glass active highlight */}
         <div className="mt-8 flex items-center justify-start gap-2 overflow-x-auto pb-2 sm:justify-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {(['All', ...SKILL_CATEGORIES] as const).map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSkillFilter(cat)}
-              className={`min-h-[40px] cursor-pointer rounded-xl px-4 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
-                skillFilter === cat
-                  ? 'bg-[#1d63ff] text-white shadow-[0_8px_22px_-6px_rgba(29,99,255,0.65)]'
-                  : 'border border-white/10 bg-[#071126]/80 text-slate-300 hover:border-sky-400/35 hover:text-white'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+          {(['All', ...SKILL_CATEGORIES] as const).map((cat) => {
+            const isActive = skillFilter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSkillFilter(cat)}
+                className={`relative min-h-[40px] cursor-pointer rounded-xl px-4 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+                  isActive
+                    ? 'text-white'
+                    : 'border border-white/10 bg-[#071126]/80 text-slate-300 hover:border-sky-400/35 hover:text-white'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="skillFilterActive"
+                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                    className="absolute inset-0 -z-0 rounded-xl bg-gradient-to-r from-[#1d63ff] to-[#0284c7] shadow-[0_8px_24px_-6px_rgba(29,99,255,0.72)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Sleek centered glass cards */}
         {filteredSkills.length > 0 ? (
-          <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
             {filteredSkills.map((skill, idx) => {
               const Icon = categoryIcon(skill.category);
               const hasLevel = typeof skill.level === 'number' && Number.isFinite(skill.level);
@@ -98,17 +109,17 @@ export function ShowcaseSection({ skills }: ShowcaseSectionProps) {
               return (
                 <motion.div
                   key={skill.id}
-                  initial={{ opacity: 0, y: 20, scale: 0.94 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  initial={{ opacity: 0, y: 24, scale: 0.92, filter: 'blur(4px)' }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{
-                    duration: 0.9,
-                    delay: Math.min(idx * 0.09, 0.55),
+                    duration: 0.95,
+                    delay: Math.min(idx * 0.085, 0.55),
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="flex flex-col items-center justify-between rounded-2xl border border-white/10 bg-[#071126]/85 p-5 text-center backdrop-blur-xl transition-all hover:-translate-y-1 hover:border-sky-400/45 hover:shadow-[0_14px_34px_-14px_rgba(37,99,235,0.55)]"
+                  className="group flex flex-col items-center justify-between rounded-2xl border border-white/10 bg-[#071126]/85 p-4 text-center backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-sky-400/50 hover:shadow-[0_18px_40px_-14px_rgba(37,99,235,0.62)] sm:p-5"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-sky-400/20 bg-[#0e1f45] text-sky-300">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-sky-400/20 bg-[#0e1f45] text-sky-300 transition-transform duration-300 group-hover:scale-110 group-hover:border-sky-300/50 group-hover:shadow-[0_0_20px_rgba(56,189,248,0.4)]">
                     <Icon className="h-6 w-6" />
                   </div>
                   <div className="mt-4 w-full">

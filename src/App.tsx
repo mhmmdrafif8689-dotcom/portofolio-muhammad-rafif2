@@ -20,16 +20,20 @@ function isAdminPath(): boolean {
 
 function PortfolioShell() {
   const { data, isSupabaseReady, session, localDraftUnlocked } = usePortfolio();
-  const { enableAndPlay } = useMusic();
+  const { enableAndPlay, pauseForIntro } = useMusic();
 
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(isAdminPath);
   const [showIntro, setShowIntro] = useState<boolean>(() => !isAdminPath());
+  const [heroVisible, setHeroVisible] = useState<boolean>(() => isAdminPath());
 
   useEffect(() => {
     const onPopState = () => {
       const admin = isAdminPath();
       setIsAdminRoute(admin);
-      if (admin) setShowIntro(false);
+      if (admin) {
+        setShowIntro(false);
+        setHeroVisible(true);
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -42,19 +46,34 @@ function PortfolioShell() {
     const admin = path === '/admin';
     setIsAdminRoute(admin);
     setShowIntro(false);
+    setHeroVisible(true);
     window.scrollTo({ top: 0, behavior: admin ? 'auto' : 'smooth' });
   };
 
+  const handleIntroExitStart = () => {
+    // Reveal "HELLO, I'M Muhammad Rafif" smoothly right underneath the fading intro
+    setHeroVisible(true);
+  };
+
   const handleIntroComplete = () => {
+    // Intro is 100% done & portfolio view is now active — start preloaded music with zero delay
     setShowIntro(false);
-    void enableAndPlay();
+    setHeroVisible(true);
+    void enableAndPlay(true);
     window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleReplayIntro = () => {
+    pauseForIntro();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    setHeroVisible(false);
+    setShowIntro(true);
   };
 
   const canAccessAdmin = isSupabaseReady ? Boolean(session) : localDraftUnlocked;
 
   return (
-    <div className="relative min-h-screen bg-[#020612] text-slate-100">
+    <div className="relative min-h-screen bg-[#01030a] text-slate-100">
       <StarfieldCanvas />
 
       {isAdminRoute ? (
@@ -66,7 +85,12 @@ function PortfolioShell() {
       ) : (
         <>
           <AnimatePresence>
-            {showIntro && <IntroScreen onComplete={handleIntroComplete} />}
+            {showIntro && (
+              <IntroScreen
+                onExitStart={handleIntroExitStart}
+                onComplete={handleIntroComplete}
+              />
+            )}
           </AnimatePresence>
 
           <Navbar brandName={data.profile.full_name} />
@@ -75,7 +99,7 @@ function PortfolioShell() {
             <HeroSection
               profile={data.profile}
               socialLinks={data.socialLinks}
-              isVisible={!showIntro}
+              isVisible={heroVisible}
             />
             <AboutAndEducation
               profile={data.profile}
@@ -86,11 +110,11 @@ function PortfolioShell() {
             <ContactAndFooter
               profile={data.profile}
               socialLinks={data.socialLinks}
-              onReplayIntro={() => setShowIntro(true)}
+              onReplayIntro={handleReplayIntro}
             />
           </main>
 
-          {!showIntro && <MusicPlayerWidget />}
+          {heroVisible && <MusicPlayerWidget />}
         </>
       )}
     </div>
