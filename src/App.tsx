@@ -74,7 +74,7 @@ function PortfolioShell() {
 
   return (
     <div className="relative min-h-screen bg-[#01030a] text-slate-100">
-      <StarfieldCanvas />
+      <StarfieldCanvas paused={!isAdminRoute && showIntro && !heroVisible} />
 
       {isAdminRoute ? (
         canAccessAdmin ? (

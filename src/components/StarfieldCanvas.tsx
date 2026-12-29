@@ -85,8 +85,21 @@ function wrap(val: number, max: number, pad: number): number {
   return ((((val + pad) % span) + span) % span) - pad;
 }
 
-export function StarfieldCanvas() {
+interface StarfieldCanvasProps {
+  paused?: boolean;
+}
+
+export function StarfieldCanvas({ paused = false }: StarfieldCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pausedRef = useRef(paused);
+  const wakeRef = useRef<(() => void) | null>(null);
+  pausedRef.current = paused;
+
+  useEffect(() => {
+    if (!paused) {
+      wakeRef.current?.();
+    }
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -204,7 +217,11 @@ export function StarfieldCanvas() {
       ctx.stroke();
     };
 
-    const draw = (now: number) => {
+    const draw = (now: number, force = false) => {
+      if (pausedRef.current && !force) {
+        rafId = 0;
+        return;
+      }
       const t = (now - startTime) / 1000;
       const targetScroll = typeof window !== 'undefined' ? window.scrollY : 0;
       smoothScroll += (targetScroll - smoothScroll) * 0.1;
@@ -340,15 +357,30 @@ export function StarfieldCanvas() {
         }
         ctx.restore();
 
-        rafId = window.requestAnimationFrame(draw);
+        if (!pausedRef.current) {
+          rafId = window.requestAnimationFrame(draw);
+        } else {
+          rafId = 0;
+        }
       }
     };
 
     resize();
-    rafId = window.requestAnimationFrame(draw);
+    // Draw one crisp initial frame immediately so when Intro fades out the starry sky is already painted
+    draw(performance.now(), true);
+    if (!pausedRef.current && !prefersReduced && rafId === 0) {
+      rafId = window.requestAnimationFrame(draw);
+    }
+
+    wakeRef.current = () => {
+      if (!pausedRef.current && !prefersReduced && rafId === 0) {
+        rafId = window.requestAnimationFrame(draw);
+      }
+    };
 
     window.addEventListener('resize', resize, { passive: true });
     return () => {
+      wakeRef.current = null;
       window.removeEventListener('resize', resize);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
